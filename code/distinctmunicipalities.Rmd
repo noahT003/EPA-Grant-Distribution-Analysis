@@ -1,0 +1,55 @@
+---
+title: "Untitled"
+author: "Noah Thomas"
+date: "2026-10-18"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+necessary libraries
+```{r}
+library(dplyr)
+library(ggplot2)
+library(tidyverse)
+library(readr)
+library(openxlsx)
+```
+
+
+load in gis city geocoded data from our arcGIS map. exported straight from our map. Our objective is to get every county, state combination and merge with our file of demographics for each county.
+```{r}
+gismaster = read.csv("master_spreadsheet_by_individual_award__GIS_version__07302026_CITY_Geocoded_3.csv", header = TRUE)
+```
+
+first we just get data of distinct county, state and city, state combinations
+
+we create new columns countystate, showing county and state combinations
+```{r}
+gismaster$countystate = paste(gismaster$Subregion, gismaster$Region, sep = ", ")
+gismaster$citystate = paste(gismaster$Place.Name, gismaster$Region, sep = ", ")
+```
+
+now we make spreadsheets listing each unique county state and city state combination
+```{r}
+distinctcounties <- gismaster %>%
+  distinct(countystate) %>%
+  arrange(countystate) %>%
+  mutate(id = row_number()) %>%
+  select(id, countystate)
+
+distinctcities <- gismaster %>%
+  distinct(citystate) %>%
+  arrange(citystate) %>%
+  mutate(id = row_number()) %>%
+  select(id, citystate)
+```
+
+we extract these for future analysis
+```{r}
+write.xlsx(distinctcounties, "distinctcounties.xlsx")
+write.xlsx(distinctcities, "distinctcities.xlsx")
+getwd()
+```

@@ -1,0 +1,84 @@
+---
+title: "fixingmistakes"
+author: "Noah Thomas"
+date: "2026-10-06"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+necessary libraries
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readr)
+library(openxlsx)
+```
+
+
+load in gis city geocoded data from our arcGIS map. exported straight from our map. is the most current version of the data at the time of writing. This file aims to fix any errors / inconsistencies I find in the map or with the data itself
+```{r}
+gismaster = read.csv("master_spreadsheet_by_individual_award__GIS_version__07302026_CITY_Geocoded_3.csv", header = TRUE)
+```
+
+```{r}
+table(gismaster$census_population)
+```
+looking at this table currently, we have multiple levels representing the same exact thing. we try to fix this problem here
+
+firstly, we make our cleaned column a copy of our current column. We want to keep our original column (for now)
+```{r}
+gismaster$census_population_cleaned = gismaster$census_population
+```
+
+```{r}
+table(gismaster$census_population_cleaned)
+```
+
+Firstly, we combine the 2,500 - 3,500 columns. This makes sense for the data analysis, but combining them could be a bit ugly / we are no longer preserving it exactly how it is in the pdfs. either way we combine them as it makes for better analysis / mapping
+```{r}
+gismaster$census_population_cleaned = ifelse(gismaster$census_population_cleaned == "LESS THAN 2,500" | gismaster$census_population_cleaned == "LESS THAN 3,500", "Less than 2,500 / 3,500", gismaster$census_population_cleaned)
+
+gismaster$census_population_cleaned[
+  grepl("2,500.*5,000", gismaster$census_population_cleaned)
+] <- "2,500-5,000"
+
+gismaster$census_population_cleaned[
+  grepl("3,500.*5,000", gismaster$census_population_cleaned)
+] <- "3,500-5,000"
+
+gismaster$census_population_cleaned = ifelse(trimws(gismaster$census_population_cleaned) == "2,500-5,000" | trimws(gismaster$census_population_cleaned) == "3,500-5,000", "2,500/3,500-5,000", gismaster$census_population_cleaned)
+```
+
+Our combining was successful. now we alter any levels that are duplicates to be part of the same level and do some cleaning
+```{r}
+gismaster$census_population_cleaned[
+  grepl("5,001.*10,000", gismaster$census_population_cleaned)
+] <- "5,001-10,000"
+
+gismaster$census_population_cleaned[
+  grepl("5,000.*10,000", gismaster$census_population_cleaned)
+] <- "5,001-10,000"
+
+gismaster$census_population_cleaned[
+  grepl("10,001.*25,000", gismaster$census_population_cleaned)
+] <- "10,001-25,000"
+
+gismaster$census_population_cleaned = ifelse(gismaster$census_population_cleaned == "OVER 500,000", "Over 500,000", gismaster$census_population_cleaned)
+```
+
+we also turn blank values into NAs
+```{r}
+gismaster$census_population_cleaned = ifelse(trimws(gismaster$census_population_cleaned) == "", NA, gismaster$census_population_cleaned)
+```
+
+
+Our levels are now clean. With this, our cleaned variable is now good for mapping
+
+```{r}
+write.xlsx(gismaster, "updatedmaplayer2.xlsx")
+getwd()
+```
+
