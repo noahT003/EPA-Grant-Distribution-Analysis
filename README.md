@@ -1,7 +1,7 @@
 # EPA Grant Distribution Analysis
 
 ## Overview
-Cleaned, organized, and performed data analysis on 18,000+ Environmental Protection Agency (EPA) grant records from 1974 - 1980. With the cleaned data created an interactive dashboard with a map of our data on arcGIS 
+Cleaned, organized, and performed data analysis on 18,000+ Environmental Protection Agency (EPA) grant records from 1974 - 1980. With the cleaned data created an interactive dashboard with a map of our data on arcGIS Online.
 
 ## Objective
 The goal of this project is to create a structured, accessible dataset that allows researchers to examine historical EPA grant distribution patterns and evaluate regional differences in federal environmental funding backup our own claims that certain regions get more financial support from the government than others
@@ -13,14 +13,14 @@ Before our project, there was not publicly available data of EPA grants from 197
 link: https://www.arcgis.com/apps/dashboards/7ccd90d6266140d388b2f592396767ab
 
 ## Tools Used
-Excel, arcGIS, R. Utilized ggplot and tidyverse packages
+Excel, arcGIS Pro, arcGIS Online, R. Utilized tidyverse (dplyr, ggplot2) packages
 
 ## Methods
-- Data cleaning
-- Data wrangling
-- Data visualization
-- Data mapping
-- Presentation and communication
+- Data Cleaning
+- Data Wrangling
+- Data Visualization
+- Data Mapping
+- Presentation and Communication
 
 ## Key Findings (in analysis)
 - Grants in highly populated locations obtained higher award amounts per on average
